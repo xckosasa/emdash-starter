@@ -1,0 +1,66 @@
+---
+import {
+	getEmDashEntry,
+	getSeoMeta,
+	decodeSlug,
+	getSiteSettings,
+} from "emdash";
+import { Image, PortableText } from "emdash/ui";
+import PostDate from "../../components/posts/PostDate.astro";
+import PostSidebar from "../../components/posts/PostSidebar.astro";
+import TermLinks from "../../components/posts/TermLinks.astro";
+import Base from "../../layouts/Base.astro";
+import { resolveStarterSiteIdentity } from "../../utils/site-identity";
+
+const slug = decodeSlug(Astro.params.slug);
+
+if (!slug) {
+	return Astro.rewrite("/404");
+}
+
+const { entry: post, error, cacheHint } = await getEmDashEntry("posts", slug);
+if (error) throw error;
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+if (!post) {
+	return Astro.rewrite("/404");
+}
+const { siteTitle } = resolveStarterSiteIdentity(await getSiteSettings());
+
+// SEO meta from content fields
+const seo = getSeoMeta(post, {
+	siteTitle,
+	siteUrl: Astro.url.origin,
+	path: Astro.url.pathname.replace(/\/$/, ""),
+});
+---
+
+<Base
+	title={seo.title}
+	pageTitle={seo.ogTitle}
+	description={seo.description}
+	canonical={seo.canonical}
+	image={seo.ogImage}
+	content={{ collection: "posts", id: post.data.id, slug }}
+>
+	<div class="container page-content">
+		<article>
+			{
+				post.data.featured_image && (
+					<div {...post.edit.featured_image}>
+						<Image image={post.data.featured_image} />
+					</div>
+				)
+			}
+			<h1 class="page-title" {...post.edit.title}>{post.data.title}</h1>
+			{post.data.publishedAt && <PostDate date={post.data.publishedAt} />}
+			<TermLinks taxonomy="category" terms={post.data.terms?.category} />
+			<div class="prose">
+				<PortableText value={post.data.content} />
+			</div>
+			<TermLinks taxonomy="tag" terms={post.data.terms?.tag} />
+		</article>
+
+		<PostSidebar />
+	</div>
+</Base>

@@ -1,0 +1,16 @@
+@import "./variables.css";
+@import "./reset.css";
+@import "./typography.css";
+
+/* Apply these independently to a page or to the inside of a full-width section. */
+.site .container {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: calc(var(--content-width) + 2 * var(--gutter));
+	margin-inline: auto;
+	padding-inline: var(--gutter);
+}
+
+.site .page-content {
+	padding-block: var(--section-space);
+}

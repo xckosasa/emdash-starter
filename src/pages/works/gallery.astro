@@ -1,0 +1,22 @@
+---
+import { getEmDashEntry } from "emdash";
+import Gallery from "../../components/works/Gallery.astro";
+import Base from "../../layouts/Base.astro";
+
+const { entry: work, error, cacheHint } = await getEmDashEntry("works", "gallery");
+if (error) throw error;
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+if (!work) return Astro.rewrite("/404");
+
+const { heading, gallery } = work.data;
+---
+
+<Base
+	title={heading || work.id}
+	content={{ collection: "works", id: work.data.id, slug: work.id }}
+>
+	<article class="container page-content" lang="ja">
+		<h1 class="page-title" {...work.edit.heading}>{heading}</h1>
+		<Gallery items={gallery} edit={work.edit.gallery} />
+	</article>
+</Base>

@@ -1,0 +1,70 @@
+---
+import type { Menu } from "emdash";
+import LiveSearch from "emdash/ui/search";
+import type { MediaReference } from "../../utils/site-identity";
+
+interface Props {
+	siteTitle: string;
+	siteLogo: MediaReference | null;
+	menu: Menu | null;
+}
+
+const { siteTitle, siteLogo, menu } = Astro.props;
+---
+
+<header>
+	<nav class="container">
+		<a class="brand" href="/">
+			{siteLogo ? <img src={siteLogo.url} alt={siteLogo.alt || siteTitle} /> : siteTitle}
+		</a>
+		{
+			menu?.items.map((item) => (
+				<a
+					href={item.url}
+					target={item.target}
+					rel={item.target === "_blank" ? "noopener noreferrer" : undefined}
+				>
+					{item.label}
+				</a>
+			))
+		}
+		<LiveSearch placeholder="Search..." collections={["posts", "pages"]} />
+	</nav>
+</header>
+
+<style>
+	header {
+		padding-top: var(--space-sm);
+	}
+
+	nav {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem 1.25rem;
+		padding-block: var(--space-md);
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	a:hover,
+	a:focus-visible {
+		text-decoration: underline;
+	}
+
+	.brand {
+		margin-right: auto;
+		font-weight: bold;
+	}
+
+	.brand img {
+		display: block;
+		width: auto;
+		height: 3rem;
+		margin-block: -0.5rem;
+	}
+</style>

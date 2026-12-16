@@ -1,0 +1,12 @@
+body.site {
+	--font-base: system-ui, sans-serif;
+	--color-text: #000;
+	--color-muted: #555;
+	--color-border: #ddd;
+	--content-width: 70rem;
+	--gutter: 1.5rem;
+	--section-space: 2.5rem;
+	--space-sm: 0.5rem;
+	--space-md: 1rem;
+	--space-lg: 2rem;
+}

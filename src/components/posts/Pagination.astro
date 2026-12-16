@@ -1,0 +1,26 @@
+---
+interface Props {
+	path: string;
+	cursor?: string;
+	nextCursor?: string;
+}
+
+const { path, cursor, nextCursor } = Astro.props;
+---
+
+{
+	(cursor || nextCursor) && (
+		<nav aria-label="Pagination">
+			{cursor && <a href={path}>First page</a>}
+			{nextCursor && <a href={`${path}?cursor=${encodeURIComponent(nextCursor)}`}>Next page</a>}
+		</nav>
+	)
+}
+
+<style>
+	nav {
+		margin-top: var(--space-lg);
+		display: flex;
+		gap: var(--space-md);
+	}
+</style>

@@ -1,0 +1,36 @@
+---
+import { getEmDashCollection, getTermsForEntries } from "emdash";
+import Pagination from "../../components/posts/Pagination.astro";
+import PostList from "../../components/posts/PostList.astro";
+import Base from "../../layouts/Base.astro";
+
+const cursor = Astro.url.searchParams.get("cursor") || undefined;
+const {
+	entries: posts,
+	cacheHint,
+	nextCursor,
+} = await getEmDashCollection("posts", {
+	orderBy: { published_at: "desc" },
+	limit: 20,
+	cursor,
+});
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+// Single batched query for tags across every post, instead of calling
+// getEntryTerms() per post (which would be N round-trips).
+const tagsByEntry = await getTermsForEntries(
+	"posts",
+	posts.map((p) => p.data.id),
+	"tag",
+);
+---
+
+<Base title="All Posts">
+	<div class="container page-content">
+		<h1 class="page-title">Posts</h1>
+		<PostList posts={posts} tagsByEntry={tagsByEntry}>
+			<p slot="empty">No posts yet.</p>
+		</PostList>
+		<Pagination path="/posts" cursor={cursor} nextCursor={nextCursor} />
+	</div>
+</Base>

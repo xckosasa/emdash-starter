@@ -1,0 +1,33 @@
+---
+import type { TaxonomyTerm } from "emdash";
+
+interface Props {
+	taxonomy: "category" | "tag";
+	terms?: TaxonomyTerm[];
+}
+
+const { taxonomy, terms = [] } = Astro.props;
+---
+
+{
+	terms.length > 0 && (
+		<div>
+			{terms.map((term) => (
+				<a href={`/${taxonomy}/${term.slug}`}>{term.label}</a>
+			))}
+		</div>
+	)
+}
+
+<style>
+	div {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-sm) var(--space-md);
+	}
+
+	a {
+		color: var(--color-muted);
+		text-underline-offset: 0.2em;
+	}
+</style>

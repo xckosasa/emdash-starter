@@ -1,0 +1,9 @@
+body.site {
+	margin: 0;
+}
+
+/* Preserve list markers, headings and block spacing in CMS content. */
+:where(body.site > main, body.site > header) img {
+	max-width: 100%;
+	height: auto;
+}
